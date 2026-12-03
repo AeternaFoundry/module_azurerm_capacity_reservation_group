@@ -20,6 +20,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.capacity_reservation_groups : (
+        can(regex("^[^_\\W]([\\w-._]{0,62}[\\w_])?$", v.name))
+      )
+    ])
+    error_message = "The Capacity Reservation Group Name must be between 1 and 64 characters long. It cannot contain special characters \\/\"[]:|<>+=;,?*@&, whitespace, or begin with '_' or end with '.' or '-'"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.capacity_reservation_groups : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -44,6 +52,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.capacity_reservation_groups : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.capacity_reservation_groups : (
         v.zones == null || (alltrue([for x in v.zones : length(x) > 0]))
       )
     ])
@@ -57,6 +73,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
